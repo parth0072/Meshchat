@@ -167,6 +167,6 @@ Two devices just need to be within Wi-Fi/Bluetooth range of each other: no share
 
 ## License
 
-All rights reserved; see [LICENSE](LICENSE). You may read the source on GitHub and run the official release builds for personal, non-commercial use. Copying, modifying, redistributing or reusing the code needs written permission; get in touch through [GitHub](https://github.com/parth0072). The app bundles Google's WebRTC library (via [`stasel/WebRTC`](https://github.com/stasel/WebRTC)) and the Firebase SDK, which stay under their own licenses.
+All rights reserved; see [LICENSE](LICENSE). You may read the source on GitHub, run the official release builds, and build and run the source yourself, all for personal, non-commercial use. Sharing your builds, modifying or reusing the code, or any commercial use needs written permission; get in touch through [GitHub](https://github.com/parth0072). The app bundles Google's WebRTC library (via [`stasel/WebRTC`](https://github.com/stasel/WebRTC)) and the Firebase SDK, which stay under their own licenses.
 
 Found a security problem? See [SECURITY.md](SECURITY.md).

@@ -11,12 +11,18 @@ PERMITTED
    application for your own personal, non-commercial use.
 2. Viewing the source code on GitHub, including whatever the GitHub Terms of
    Service allow for viewing (such as forking within GitHub for that purpose).
+3. Building the source code yourself and running the result on your own
+   devices for personal, non-commercial use or evaluation. This includes the
+   local changes needed only to build and run it (such as adding a
+   configuration file, choosing a signing team or changing the bundle
+   identifier). What you build may not be shared or distributed.
 
 NOT PERMITTED without prior written permission from the copyright holder
 
 - Copying, reproducing or redistributing the source code or the application,
-  in whole or in part.
-- Modifying, adapting, translating, or creating derivative works from them.
+  in whole or in part, except as item 3 above allows.
+- Modifying, adapting, translating, or creating derivative works from them,
+  except the local build changes item 3 above allows.
 - Using the source code, or any part of it, in another project or product.
 - Selling, sublicensing, renting, leasing, or otherwise commercially
   exploiting the source code or the application.
