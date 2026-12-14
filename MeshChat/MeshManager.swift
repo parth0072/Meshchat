@@ -63,6 +63,12 @@ final class MeshManager: NSObject, ObservableObject {
     /// skipped while the chat is actually on screen, and fire once it isn't.
     @Published var isAppActive: Bool = true
 
+    /// True while this device is scanning for nearby devices. Scanning keeps
+    /// the Wi-Fi peer-to-peer and Bluetooth radios busy, so it runs in
+    /// one-minute bursts (see searchNearby) instead of nonstop. Between
+    /// bursts the app stays visible, so other devices' scans still find it.
+    @Published private(set) var isSearchingNearby = false
+
     /// Stand-in for a system notification while the app is foregrounded
     /// (where those are suppressed). The view layer animates this in/out.
     @Published var inAppBanner: InAppBanner?
@@ -89,6 +95,10 @@ final class MeshManager: NSObject, ObservableObject {
     private var reconnectTimer: Timer?
     private var expiryTimer: Timer?
     private var topologyTimer: Timer?
+    private var searchStopTask: Task<Void, Never>?
+    private var isStarted = false
+    private var isInBackground = false
+    private static let nearbySearchDuration: Duration = .seconds(60)
     private let knownInvitees = NSMutableSet() // avoid duplicate invites in-flight
     private var notificationAuthRequested = false
 
@@ -286,25 +296,103 @@ final class MeshManager: NSObject, ObservableObject {
     // MARK: Lifecycle
 
     func start() {
-        advertiser.startAdvertisingPeer()
-        browser.startBrowsingForPeers()
-        startReconnectTimer()
+        // PeerListView calls this from onAppear, which can fire more than
+        // once; starting again would only reset every timer for nothing.
+        guard !isStarted else { return }
+        isStarted = true
         startExpiryTimer()
-        startTopologyTimer()
         startInternetMonitoring()
         requestNotificationAuthorizationIfNeeded()
+        if isInBackground {
+            pauseNearbyInBackground()
+        } else {
+            resumeNearbyInForeground()
+        }
     }
 
     func stop() {
+        isStarted = false
+        stopNearbySearch()
         advertiser.stopAdvertisingPeer()
-        browser.stopBrowsingForPeers()
         session.disconnect()
-        reconnectTimer?.invalidate()
-        reconnectTimer = nil
         expiryTimer?.invalidate()
         expiryTimer = nil
         topologyTimer?.invalidate()
         topologyTimer = nil
+    }
+
+    // MARK: Nearby search and battery
+
+    /// Called from ChatApp whenever the app goes on or off screen.
+    func setInBackground(_ background: Bool) {
+        guard background != isInBackground else { return }
+        isInBackground = background
+        guard isStarted else { return }
+        if background {
+            pauseNearbyInBackground()
+        } else {
+            resumeNearbyInForeground()
+        }
+    }
+
+    /// On screen: stay visible to nearby devices, keep the mesh map fresh,
+    /// and run one search to pick up anyone who arrived in the meantime.
+    private func resumeNearbyInForeground() {
+        advertiser.startAdvertisingPeer()
+        startTopologyTimer()
+        searchNearby()
+    }
+
+    /// Off screen: stop searching. iOS suspends the app moments later
+    /// anyway, so there it also stops advertising and the mesh-map timer
+    /// straight away. A Mac app keeps running in the background, so the Mac
+    /// stays visible and keeps its connections and map current: devices
+    /// that search can still find it and connect.
+    private func pauseNearbyInBackground() {
+        stopNearbySearch()
+        #if os(macOS)
+        advertiser.startAdvertisingPeer()
+        if topologyTimer == nil {
+            startTopologyTimer()
+        }
+        #else
+        advertiser.stopAdvertisingPeer()
+        topologyTimer?.invalidate()
+        topologyTimer = nil
+        #endif
+    }
+
+    /// Scans for nearby devices for a minute, then stops by itself (calling
+    /// it again restarts the minute). Runs when the app comes on screen,
+    /// when a direct connection drops, when the user taps Connect, and from
+    /// the "Search nearby" button. Reconnect attempts to dropped trusted
+    /// devices only run during a search, while there's fresh evidence of
+    /// who is actually around.
+    func searchNearby() {
+        guard isStarted, !isInBackground else { return }
+        if !isSearchingNearby {
+            isSearchingNearby = true
+            browser.startBrowsingForPeers()
+            startReconnectTimer()
+            log(.discovery, "Searching nearby")
+        }
+        searchStopTask?.cancel()
+        searchStopTask = Task { [weak self] in
+            try? await Task.sleep(for: Self.nearbySearchDuration)
+            guard !Task.isCancelled else { return }
+            self?.stopNearbySearch()
+        }
+    }
+
+    private func stopNearbySearch() {
+        searchStopTask?.cancel()
+        searchStopTask = nil
+        reconnectTimer?.invalidate()
+        reconnectTimer = nil
+        guard isSearchingNearby else { return }
+        isSearchingNearby = false
+        browser.stopBrowsingForPeers()
+        log(.discovery, "Stopped searching nearby (saves battery)")
     }
 
     private func startTopologyTimer() {
@@ -315,6 +403,8 @@ final class MeshManager: NSObject, ObservableObject {
                 self?.broadcastTopology()
             }
         }
+        // Lets the system batch this wake-up with others.
+        topologyTimer?.tolerance = 1
     }
 
     private func startReconnectTimer() {
@@ -324,6 +414,7 @@ final class MeshManager: NSObject, ObservableObject {
                 self?.rejoinDroppedPeers()
             }
         }
+        reconnectTimer?.tolerance = 1
     }
 
     private func startExpiryTimer() {
@@ -334,6 +425,7 @@ final class MeshManager: NSObject, ObservableObject {
                 self?.purgeExpiredMessages()
             }
         }
+        expiryTimer?.tolerance = 30
     }
 
     /// Drops any message older than messageLifetime from memory and from
@@ -421,6 +513,8 @@ final class MeshManager: NSObject, ObservableObject {
     /// marks trusted and actively sends the invite, since at this point
     /// nothing else is going to.
     func trust(_ peer: DiscoveredPeer) {
+        // Inviting goes through the browser, so make sure it's searching.
+        searchNearby()
         markTrusted(peer, persist: true)
         if discoveredPeers[peer.id]?.state == .notConnected {
             discoveredPeers[peer.id]?.state = .connecting
@@ -864,6 +958,20 @@ final class MeshManager: NSObject, ObservableObject {
                 self.recordFailedReconnect(for: id)
                 self.log(.error, "Invite to \(mcPeerID.displayName) timed out with no response")
             }
+        }
+    }
+
+    /// The device with the lower ID normally sends the invite (see
+    /// shouldInitiateAutoConnect). Searches run in bursts, so that device may
+    /// not be searching and may never see this one. If its invite hasn't
+    /// started a connection within a few seconds, invite it from here.
+    private func inviteIfNotInvitedSoon(_ mcPeerID: MCPeerID) {
+        let id = DiscoveredPeer.stableID(for: mcPeerID)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in
+            guard let self,
+                  !self.session.connectedPeers.contains(mcPeerID),
+                  self.discoveredPeers[id]?.state != .connecting else { return }
+            self.invite(mcPeerID)
         }
     }
 
@@ -1360,6 +1468,9 @@ extension MeshManager: MCSessionDelegate {
     nonisolated func session(_ session: MCSession, peer peerID: MCPeerID, didChange state: MCSessionState) {
         Task { @MainActor in
             let id = DiscoveredPeer.stableID(for: peerID)
+            let wasDirectlyConnected = discoveredPeers[id].map {
+                $0.state == .connected && !$0.isRelayed && !$0.internetOnly
+            } ?? false
             var peer = discoveredPeers[id] ?? DiscoveredPeer(
                 id: id,
                 mcPeerID: peerID,
@@ -1396,6 +1507,11 @@ extension MeshManager: MCSessionDelegate {
                 // so a future drop starts retrying at the normal 8s pace
                 // again instead of staying artificially slow.
                 resetReconnectBackoff(for: id)
+            } else if state == .notConnected, wasDirectlyConnected {
+                // A live direct link just dropped: search for a minute so it
+                // can reconnect if the device is still around. Only for real
+                // drops; a failed invite must not keep extending the search.
+                searchNearby()
             }
 
             log(.connect, "\(peerID.displayName) → \(Self.describe(state))")
@@ -1928,8 +2044,12 @@ extension MeshManager: MCNearbyServiceBrowserDelegate {
                 log(.discovery, "Found \(peerID.displayName) nearby\(peer.isTrusted ? " (trusted)" : "")")
             }
 
-            if peer.isTrusted && shouldInitiateAutoConnect(to: peerID) {
-                invite(peerID)
+            if peer.isTrusted {
+                if shouldInitiateAutoConnect(to: peerID) {
+                    invite(peerID)
+                } else {
+                    inviteIfNotInvitedSoon(peerID)
+                }
             }
         }
     }

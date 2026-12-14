@@ -52,6 +52,7 @@ struct ChatApp: App {
         #endif
         .onChange(of: scenePhase) {
             mesh.isAppActive = (scenePhase == .active)
+            mesh.setInBackground(scenePhase == .background)
         }
     }
 

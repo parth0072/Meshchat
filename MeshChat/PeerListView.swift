@@ -233,7 +233,9 @@ struct PeerListView: View {
                     .font(.headline)
                 Text(hasNearby
                      ? "Tap Connect on a device above, or connect another way:"
-                     : "Looking for devices in “\(mesh.currentGroup.name)”. Or connect another way:")
+                     : mesh.isSearchingNearby
+                        ? "Looking for devices in “\(mesh.currentGroup.name)”. Or connect another way:"
+                        : "Devices in “\(mesh.currentGroup.name)” can still find you. Or connect another way:")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -272,11 +274,24 @@ struct PeerListView: View {
 
     private var footer: some View {
         HStack(spacing: 8) {
-            ProgressView()
-                .controlSize(.small)
-            Text("Searching nearby")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            if mesh.isSearchingNearby {
+                ProgressView()
+                    .controlSize(.small)
+                Text("Searching nearby")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else {
+                // Searches stop after a minute to save battery; the app is
+                // still visible to others, and this runs another one.
+                Button {
+                    mesh.searchNearby()
+                } label: {
+                    Label("Search nearby", systemImage: "arrow.clockwise")
+                        .font(.caption.weight(.semibold))
+                }
+                .buttonStyle(.borderless)
+                .foregroundStyle(Brand.accent)
+            }
             Spacer()
             Text("Relay for others")
                 .font(.caption.weight(.semibold))
