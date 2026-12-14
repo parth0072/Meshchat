@@ -1,8 +1,9 @@
-<p align="center">
-  <img src="MeshChat/Assets.xcassets/AppIcon.appiconset/icon-mac-512x512.png" width="112" alt="MeshChat app icon">
-</p>
-
-<h1 align="center">MeshChat</h1>
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-dark.png">
+    <img src="docs/brand/logo-light.png" width="350" alt="MeshChat">
+  </picture>
+</h1>
 
 <p align="center">
   <b>No account. No server.</b><br>
@@ -159,7 +160,7 @@ Two devices just need to be within Wi-Fi/Bluetooth range of each other: no share
 - `.github/workflows/build.yml` — CI: builds when a `v*` tag is pushed and publishes a versioned GitHub Release.
 - `install.sh` / `run-macos.sh` — install and launch scripts for prebuilt Mac releases.
 - `testflight.sh` + `ExportOptions-iOS.plist` — archive the iOS app and upload it to TestFlight.
-- `docs/` — screenshots and diagrams used in this README.
+- `docs/` — logo, screenshots and diagrams used in this README.
 
 ## Roadmap
 
