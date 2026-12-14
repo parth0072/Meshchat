@@ -30,7 +30,20 @@ MeshChat lets people message each other directly, device to device, with nothing
 
 A product I designed and built end to end: networking, cryptography, UI and release pipeline, in one SwiftUI codebase.
 
+<p align="center">
+  <img src="docs/screenshots/mac-chat.png" width="100%" alt="MeshChat on Mac: nearby devices in the sidebar, showing direct, relayed and internet routes, next to an end-to-end encrypted conversation">
+</p>
+
 ## Highlights
+
+<table>
+  <tr>
+    <td align="center" width="25%"><img src="docs/screenshots/iphone-nearby.png" alt="Nearby devices with route rings for direct, relayed and internet connections"><br><sub><b>Nearby devices</b><br>Direct, relayed or internet</sub></td>
+    <td align="center" width="25%"><img src="docs/screenshots/iphone-chat.png" alt="A conversation with route and encryption status above the composer"><br><sub><b>Chat</b><br>Encrypted, gone in 24 hours</sub></td>
+    <td align="center" width="25%"><img src="docs/screenshots/iphone-invite.png" alt="Internet invite shown as a QR code to scan"><br><sub><b>Internet invite</b><br>One QR code, no server</sub></td>
+    <td align="center" width="25%"><img src="docs/screenshots/iphone-connected.png" alt="Connected over the internet, peer to peer"><br><sub><b>Connected</b><br>Peer to peer, end to end</sub></td>
+  </tr>
+</table>
 
 - **Two transports, one chat.** Direct peer-to-peer over the internet (WebRTC data channels), with automatic fallback to a nearby Wi-Fi/Bluetooth mesh (MultipeerConnectivity) when there's no connection.
 - **Multi-hop mesh relay.** Devices forward sealed messages for each other and gossip the network topology, so people out of direct range can still be reached. A live network map shows the mesh.
@@ -38,6 +51,24 @@ A product I designed and built end to end: networking, cryptography, UI and rele
 - **End-to-end encrypted.** Curve25519 key agreement and AES-GCM on every route. Chat history is encrypted at rest and deleted after 24 hours.
 - **You stay in control.** Switches for internet chat and relaying, your own relay server if you want one, and "Forget everything" to wipe the device.
 - **iPhone, iPad and Mac** from one SwiftUI codebase, with tag-driven GitHub Actions builds and releases.
+
+<details>
+<summary><b>More screens:</b> dark mode, onboarding, privacy controls, Mac</summary>
+<br>
+<table>
+  <tr>
+    <td align="center" width="25%"><img src="docs/screenshots/iphone-nearby-dark.png" alt="Nearby devices in dark mode"><br><sub>Nearby, dark</sub></td>
+    <td align="center" width="25%"><img src="docs/screenshots/iphone-chat-dark.png" alt="Chat in dark mode"><br><sub>Chat, dark</sub></td>
+    <td align="center" width="25%"><img src="docs/screenshots/iphone-onboarding.png" alt="Onboarding: nearby first, internet when you need it"><br><sub>Onboarding</sub></td>
+    <td align="center" width="25%"><img src="docs/screenshots/iphone-privacy.png" alt="Privacy and security settings"><br><sub>Privacy &amp; security</sub></td>
+  </tr>
+</table>
+<p align="center"><img src="docs/screenshots/mac-chat-dark.png" width="100%" alt="MeshChat on Mac in dark mode"></p>
+<p align="center">
+  <img src="docs/screenshots/mac-invite.png" width="59%" alt="Mac internet invite sheet with QR code and steps">
+  <img src="docs/screenshots/mac-privacy.png" width="38%" alt="Mac privacy and security settings">
+</p>
+</details>
 
 ## How it works
 
@@ -126,6 +157,7 @@ Two devices just need to be within Wi-Fi/Bluetooth range of each other: no share
 - `.github/workflows/build.yml` — CI: builds when a `v*` tag is pushed and publishes a versioned GitHub Release.
 - `install.sh` / `run-macos.sh` — install and launch scripts for prebuilt Mac releases.
 - `testflight.sh` + `ExportOptions-iOS.plist` — archive the iOS app and upload it to TestFlight.
+- `docs/` — screenshots and diagrams used in this README.
 
 ## Roadmap
 
