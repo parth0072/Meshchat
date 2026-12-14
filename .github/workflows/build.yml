@@ -108,7 +108,7 @@ jobs:
           prerelease: ${{ contains(github.ref_name, '-') }}
           make_latest: ${{ !contains(github.ref_name, '-') }}
           body: |
-            macOS 14+ (Apple silicon and Intel). Not notarized (no paid Apple account).
+            macOS 14+ (Apple silicon and Intel). Not notarized.
 
             **Install (recommended):**
             ```
