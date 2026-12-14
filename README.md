@@ -12,7 +12,7 @@
   <a href="https://github.com/parth0072/Meshchat/releases/latest"><img src="https://img.shields.io/github/v/release/parth0072/Meshchat" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/platforms-iOS%2017%20%7C%20iPadOS%2017%20%7C%20macOS%2014-blue" alt="Platforms">
   <img src="https://img.shields.io/badge/Swift-SwiftUI-orange" alt="Swift and SwiftUI">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Strict%201.0.0-lightgrey" alt="License"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-all%20rights%20reserved-lightgrey" alt="License: all rights reserved"></a>
 </p>
 
 <p align="center">
@@ -167,6 +167,6 @@ Two devices just need to be within Wi-Fi/Bluetooth range of each other: no share
 
 ## License
 
-Source-available under the [PolyForm Strict License 1.0.0](LICENSE). You're welcome to read the code, build it and run it for noncommercial purposes (personal use, study, evaluation). You may not distribute it, modify it or use it commercially. For anything else, get in touch through [GitHub](https://github.com/parth0072). The app bundles Google's WebRTC library (via [`stasel/WebRTC`](https://github.com/stasel/WebRTC)) and the Firebase SDK, which stay under their own licenses.
+All rights reserved; see [LICENSE](LICENSE). You may read the source on GitHub and run the official release builds for personal, non-commercial use. Copying, modifying, redistributing or reusing the code needs written permission; get in touch through [GitHub](https://github.com/parth0072). The app bundles Google's WebRTC library (via [`stasel/WebRTC`](https://github.com/stasel/WebRTC)) and the Firebase SDK, which stay under their own licenses.
 
 Found a security problem? See [SECURITY.md](SECURITY.md).
