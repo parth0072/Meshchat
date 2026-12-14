@@ -1,9 +1,6 @@
-<h1 align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-dark.png">
-    <img src="docs/brand/logo-light.png" width="350" alt="MeshChat">
-  </picture>
-</h1>
+<p align="center">
+  <img src="docs/brand/logo.png" width="440" alt="MeshChat">
+</p>
 
 <p align="center">
   <b>No account. No server.</b><br>
