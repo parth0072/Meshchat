@@ -11,15 +11,15 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/parth0072/p2pchat/actions/workflows/build.yml"><img src="https://github.com/parth0072/p2pchat/actions/workflows/build.yml/badge.svg" alt="Build"></a>
-  <a href="https://github.com/parth0072/p2pchat/releases/latest"><img src="https://img.shields.io/github/v/release/parth0072/p2pchat" alt="Latest release"></a>
+  <a href="https://github.com/parth0072/Meshchat/actions/workflows/build.yml"><img src="https://github.com/parth0072/Meshchat/actions/workflows/build.yml/badge.svg" alt="Build"></a>
+  <a href="https://github.com/parth0072/Meshchat/releases/latest"><img src="https://img.shields.io/github/v/release/parth0072/Meshchat" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/platforms-iOS%2017%20%7C%20iPadOS%2017%20%7C%20macOS%2014-blue" alt="Platforms">
   <img src="https://img.shields.io/badge/Swift-SwiftUI-orange" alt="Swift and SwiftUI">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Strict%201.0.0-lightgrey" alt="License"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/parth0072/p2pchat/releases/latest">Download for Mac</a> ·
+  <a href="https://github.com/parth0072/Meshchat/releases/latest">Download for Mac</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#engineering-highlights">Engineering</a> ·
   <a href="MeshChat/README.md">Architecture</a>
@@ -123,19 +123,19 @@ The full design, with a file-by-file map and the known trade-offs, is in [`MeshC
 
 ## Download (macOS)
 
-The [**latest release**](https://github.com/parth0072/p2pchat/releases/latest) has a ready-to-run Mac build. It needs **macOS 14 or newer**, and you need two devices running MeshChat to chat.
+The [**latest release**](https://github.com/parth0072/Meshchat/releases/latest) has a ready-to-run Mac build. It needs **macOS 14 or newer**, and you need two devices running MeshChat to chat.
 
 **One command in Terminal:**
 
 ```
-curl -fsSL https://raw.githubusercontent.com/parth0072/p2pchat/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/parth0072/Meshchat/main/install.sh | bash
 ```
 
 It downloads the latest build, installs it to `~/Applications/MeshChat.app` and opens it. Run it again any time to update.
 
 **Or download manually:**
 
-1. Download [`MeshChat-macOS.zip`](https://github.com/parth0072/p2pchat/releases/latest/download/MeshChat-macOS.zip) and unzip it.
+1. Download [`MeshChat-macOS.zip`](https://github.com/parth0072/Meshchat/releases/latest/download/MeshChat-macOS.zip) and unzip it.
 2. In Terminal run `xattr -cr ~/Downloads/MeshChat.app` (adjust the path), then open the app. Or open it once, then go to System Settings > Privacy & Security > **Open Anyway**.
 
 The GitHub build isn't notarized, so macOS warns about an unidentified developer for browser-downloaded copies. The steps above get around that; the `curl` command avoids the warning entirely.

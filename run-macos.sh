@@ -14,7 +14,7 @@ APP_NAME="MeshChat.app"
 
 if [ ! -f "$ZIP_PATH" ]; then
   echo "Error: $ZIP_PATH not found."
-  echo "Download it from: https://github.com/parth0072/p2pchat/actions -> latest run -> Artifacts"
+  echo "Download it from: https://github.com/parth0072/Meshchat/actions -> latest run -> Artifacts"
   exit 1
 fi
 

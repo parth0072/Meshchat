@@ -4,11 +4,11 @@
 # installs it into ~/Applications.
 #
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/parth0072/p2pchat/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/parth0072/Meshchat/main/install.sh | bash
 
 set -e
 
-REPO="parth0072/p2pchat"
+REPO="parth0072/Meshchat"
 ZIP_URL="https://github.com/$REPO/releases/latest/download/MeshChat-macOS.zip"
 INSTALL_DIR="$HOME/Applications"
 TMP_DIR=$(mktemp -d)

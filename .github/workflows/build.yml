@@ -112,7 +112,7 @@ jobs:
 
             **Install (recommended):**
             ```
-            curl -fsSL https://raw.githubusercontent.com/parth0072/p2pchat/main/install.sh | bash
+            curl -fsSL https://raw.githubusercontent.com/parth0072/Meshchat/main/install.sh | bash
             ```
 
             **Or manually:** download `MeshChat-macOS.zip`, unzip it, run `xattr -cr MeshChat.app`, then open it. (Or open it once and use System Settings > Privacy & Security > Open Anyway.)
