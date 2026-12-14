@@ -30,9 +30,14 @@ enum AppAnalytics {
     static func start() {
         #if !DEBUG
         guard FirebaseApp.app() == nil else { return }
-        // A missing or empty config (e.g. a CI build without the secret) is
-        // skipped rather than crashing inside Firebase.
+        // A missing or empty config (the contributors' .example copy, or a CI
+        // build without the secret) is skipped. FirebaseOptions accepts an
+        // empty plist, but FirebaseApp.configure then throws an exception
+        // over the missing GOOGLE_APP_ID and the app crashes at launch, so
+        // check for a real app ID ("1:<project>:ios:<hash>") first.
         guard let path = Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist"),
+              let appID = NSDictionary(contentsOfFile: path)?["GOOGLE_APP_ID"] as? String,
+              appID.hasPrefix("1:"),
               let options = FirebaseOptions(contentsOfFile: path) else {
             return
         }
