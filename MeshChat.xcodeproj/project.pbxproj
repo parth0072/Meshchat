@@ -7,53 +7,55 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		2EBC8B5BDDB0BC56C98F7421 /* MeshManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4BE4B0CE5447347070B651B /* MeshManager.swift */; };
-		46769D02D59116E98AA45538 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFAB9440A9A558FAE63B4E22 /* Models.swift */; };
-		5E42B6EB59A68B533675C035 /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 357AECFFD009DAE6310E9D15 /* ChatView.swift */; };
-		74EB0CDE111D867AD220ACFE /* ChatApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79EBDAC8592D270E179E127A /* ChatApp.swift */; };
-		A8DE1029AFBC778BA5389058 /* PeerListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7FAB808B7E4B64D6CDE9499 /* PeerListView.swift */; };
-		DBED409F40541B994E5C70AA /* Persistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71E2B4579863C58ED59978D6 /* Persistence.swift */; };
-		A419C8FA113F575547BC954A /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9CDDFF31C81E3ADD5001473 /* ProfileView.swift */; };
-		7C07393F9C99906A66857C24 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4F86F56488FC84D5A5F4DDF3 /* Assets.xcassets */; };
-		3E8C1A5D9F2B4607A6C0D4B8 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 7D2B9F4A6C1E3085B7A3D9E1 /* GoogleService-Info.plist */; };
 		0478613A7B0BC6EFFE8162D0 /* DiscoveryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30C5B07E106DD801927FC60A /* DiscoveryView.swift */; };
-		AFCA054E4E296D911386203C /* CryptoIdentity.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4C72C76718D21EEF4CFC0AA /* CryptoIdentity.swift */; };
-		61C0E8A3D5B7294F8A1E6C03 /* RTCTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = B58F3D1A7E2C64095D8B1F72 /* RTCTransport.swift */; };
 		0E94B7C2A6D18F53C7A02E49 /* InternetLinkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83A5D6F1C0B94E27A1D8C536 /* InternetLinkView.swift */; };
-		9E1A5C37B4D82F60A3C71D95 /* WebRTC in Frameworks */ = {isa = PBXBuildFile; productRef = 2C8D4F6A1B93E75D0A6C8E21 /* WebRTC */; };
-		C17D5E8A2B4F6093A1E7D3C5 /* QRScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E2A9B7D0C4F8163B6A1E9D4 /* QRScannerView.swift */; };
+		2C7E5A9D1B3F4806B5A9C3E7 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 8A3F6D2B9C1E4057A4B8D0E2 /* PrivacyInfo.xcprivacy */; };
+		2EBC8B5BDDB0BC56C98F7421 /* MeshManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4BE4B0CE5447347070B651B /* MeshManager.swift */; };
 		3B7E9D1A5C4F2860A9D3E7B1 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2A6F4C8E0B13957A4C8E2F6 /* Theme.swift */; };
-		7F1C3A5E9B2D4086C1E5A9D3 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9C5E1B7D3F20648B2E6C0A4 /* OnboardingView.swift */; };
+		3E8C1A5D9F2B4607A6C0D4B8 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 7D2B9F4A6C1E3085B7A3D9E1 /* GoogleService-Info.plist */; };
+		46769D02D59116E98AA45538 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFAB9440A9A558FAE63B4E22 /* Models.swift */; };
 		4D8A2F6C0E1B3957A2C6E0F4 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3F7D1A5C2E0846B1D5F9A3 /* Components.swift */; };
-		E6A0C4B8F2D17359A8C2E6B0 /* PrivacyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C5E9A3D7B0F2468C3A7E1D5 /* PrivacyView.swift */; };
 		5A9E3C7B1D2F4068C4A8E2B6 /* AppAnalytics.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3B7D1A9C5E20846A2D6B0E4 /* AppAnalytics.swift */; };
+		5E42B6EB59A68B533675C035 /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 357AECFFD009DAE6310E9D15 /* ChatView.swift */; };
+		61C0E8A3D5B7294F8A1E6C03 /* RTCTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = B58F3D1A7E2C64095D8B1F72 /* RTCTransport.swift */; };
+		74EB0CDE111D867AD220ACFE /* ChatApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79EBDAC8592D270E179E127A /* ChatApp.swift */; };
+		7C07393F9C99906A66857C24 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4F86F56488FC84D5A5F4DDF3 /* Assets.xcassets */; };
+		7F1C3A5E9B2D4086C1E5A9D3 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9C5E1B7D3F20648B2E6C0A4 /* OnboardingView.swift */; };
+		9E1A5C37B4D82F60A3C71D95 /* WebRTC in Frameworks */ = {isa = PBXBuildFile; productRef = 2C8D4F6A1B93E75D0A6C8E21 /* WebRTC */; };
+		A419C8FA113F575547BC954A /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9CDDFF31C81E3ADD5001473 /* ProfileView.swift */; };
+		A8DE1029AFBC778BA5389058 /* PeerListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7FAB808B7E4B64D6CDE9499 /* PeerListView.swift */; };
+		AFCA054E4E296D911386203C /* CryptoIdentity.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4C72C76718D21EEF4CFC0AA /* CryptoIdentity.swift */; };
+		C17D5E8A2B4F6093A1E7D3C5 /* QRScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E2A9B7D0C4F8163B6A1E9D4 /* QRScannerView.swift */; };
 		D6E9B2A5C8F17430A5B2E97D /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = B8D2E5F3A19C60472D8E1F53 /* FirebaseAnalytics */; };
+		DBED409F40541B994E5C70AA /* Persistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71E2B4579863C58ED59978D6 /* Persistence.swift */; };
 		E1B4D7A9F3C25806B9D4A1E8 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = C3A7F1D84E52960B7A3D8C16 /* FirebaseCore */; };
+		E6A0C4B8F2D17359A8C2E6B0 /* PrivacyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C5E9A3D7B0F2468C3A7E1D5 /* PrivacyView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		1730810B724F663A5C62119E /* MeshChat.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MeshChat.entitlements; sourceTree = "<group>"; };
+		1C5E9A3D7B0F2468C3A7E1D5 /* PrivacyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyView.swift; sourceTree = "<group>"; };
+		30C5B07E106DD801927FC60A /* DiscoveryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoveryView.swift; sourceTree = "<group>"; };
 		357AECFFD009DAE6310E9D15 /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatView.swift; sourceTree = "<group>"; };
+		4F86F56488FC84D5A5F4DDF3 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		5E2A9B7D0C4F8163B6A1E9D4 /* QRScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRScannerView.swift; sourceTree = "<group>"; };
 		689CA7E77F2E6B91AE38D1F9 /* MeshChat.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MeshChat.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		71E2B4579863C58ED59978D6 /* Persistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Persistence.swift; sourceTree = "<group>"; };
 		79EBDAC8592D270E179E127A /* ChatApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatApp.swift; sourceTree = "<group>"; };
+		7D2B9F4A6C1E3085B7A3D9E1 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		83A5D6F1C0B94E27A1D8C536 /* InternetLinkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InternetLinkView.swift; sourceTree = "<group>"; };
+		8A3F6D2B9C1E4057A4B8D0E2 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		9B3F7D1A5C2E0846B1D5F9A3 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		A9C5E1B7D3F20648B2E6C0A4 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		B58F3D1A7E2C64095D8B1F72 /* RTCTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RTCTransport.swift; sourceTree = "<group>"; };
+		D2A6F4C8E0B13957A4C8E2F6 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		D5E6C52DEE5CC019C248F31B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		D7FAB808B7E4B64D6CDE9499 /* PeerListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeerListView.swift; sourceTree = "<group>"; };
 		DFAB9440A9A558FAE63B4E22 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
-		F4BE4B0CE5447347070B651B /* MeshManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeshManager.swift; sourceTree = "<group>"; };
-		F9CDDFF31C81E3ADD5001473 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
-		4F86F56488FC84D5A5F4DDF3 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		30C5B07E106DD801927FC60A /* DiscoveryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoveryView.swift; sourceTree = "<group>"; };
-		F4C72C76718D21EEF4CFC0AA /* CryptoIdentity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CryptoIdentity.swift; sourceTree = "<group>"; };
-		B58F3D1A7E2C64095D8B1F72 /* RTCTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RTCTransport.swift; sourceTree = "<group>"; };
-		83A5D6F1C0B94E27A1D8C536 /* InternetLinkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InternetLinkView.swift; sourceTree = "<group>"; };
-		5E2A9B7D0C4F8163B6A1E9D4 /* QRScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRScannerView.swift; sourceTree = "<group>"; };
-		D2A6F4C8E0B13957A4C8E2F6 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
-		A9C5E1B7D3F20648B2E6C0A4 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
-		9B3F7D1A5C2E0846B1D5F9A3 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
-		1C5E9A3D7B0F2468C3A7E1D5 /* PrivacyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyView.swift; sourceTree = "<group>"; };
 		F3B7D1A9C5E20846A2D6B0E4 /* AppAnalytics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppAnalytics.swift; sourceTree = "<group>"; };
-		7D2B9F4A6C1E3085B7A3D9E1 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		F4BE4B0CE5447347070B651B /* MeshManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeshManager.swift; sourceTree = "<group>"; };
+		F4C72C76718D21EEF4CFC0AA /* CryptoIdentity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CryptoIdentity.swift; sourceTree = "<group>"; };
+		F9CDDFF31C81E3ADD5001473 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -101,6 +103,7 @@
 				4F86F56488FC84D5A5F4DDF3 /* Assets.xcassets */,
 				D5E6C52DEE5CC019C248F31B /* Info.plist */,
 				7D2B9F4A6C1E3085B7A3D9E1 /* GoogleService-Info.plist */,
+				8A3F6D2B9C1E4057A4B8D0E2 /* PrivacyInfo.xcprivacy */,
 				1730810B724F663A5C62119E /* MeshChat.entitlements */,
 			);
 			path = MeshChat;
@@ -163,13 +166,13 @@
 				Base,
 			);
 			mainGroup = 94B41F7F2925147FA92CC82B;
-			productRefGroup = 5480A95C70D8BD8E78D4A6A8 /* Products */;
-			projectDirPath = "";
-			projectRoot = "";
 			packageReferences = (
 				7B3E91A4C2D05F68E1A97B34 /* XCRemoteSwiftPackageReference "WebRTC" */,
 				A4F1C7E92B6D3085E1C47A92 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 			);
+			productRefGroup = 5480A95C70D8BD8E78D4A6A8 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
 			targets = (
 				3FF6E1C0EECAEF038DF09FC1 /* MeshChat */,
 			);
@@ -183,6 +186,7 @@
 			files = (
 				7C07393F9C99906A66857C24 /* Assets.xcassets in Resources */,
 				3E8C1A5D9F2B4607A6C0D4B8 /* GoogleService-Info.plist in Resources */,
+				2C7E5A9D1B3F4806B5A9C3E7 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -245,7 +249,7 @@
 				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = MeshChat/MeshChat.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = KS8PVU55P3;
+				DEVELOPMENT_TEAM = ZMY68LF6GZ;
 				"ENABLE_HARDENED_RUNTIME[sdk=macosx*]" = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -261,7 +265,7 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.app.test;
+				PRODUCT_BUNDLE_IDENTIFIER = com.sp.meshchat;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
@@ -308,7 +312,7 @@
 				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = MeshChat/MeshChat.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = KS8PVU55P3;
+				DEVELOPMENT_TEAM = ZMY68LF6GZ;
 				"ENABLE_HARDENED_RUNTIME[sdk=macosx*]" = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -324,7 +328,7 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.app.test;
+				PRODUCT_BUNDLE_IDENTIFIER = com.sp.meshchat;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";

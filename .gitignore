@@ -17,13 +17,16 @@ xcuserdata/
 *.dSYM
 *.dSYM.zip
 
-# Swift Package Manager (not currently used, harmless to ignore if it shows up later)
+# Swift Package Manager (Package.resolved is committed for reproducible builds)
 .build/
 .swiftpm/
-Package.resolved
 
 # Firebase config — kept out of the repo; CI writes it from a secret
 GoogleService-Info.plist
+
+# Internal working notes, not part of the public repo
+DESIGN_BRIEF.md
+LANDING_PAGE_BRIEF.md
 
 # macOS
 .DS_Store

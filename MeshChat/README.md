@@ -25,19 +25,19 @@ device's.
 
 - Deployment targets: iOS 17.0 / macOS 14.0
 - Every `.swift` file below in the Sources build phase
-- `MeshChat/Info.plist` wired in directly (`NSLocalNetworkUsageDescription`, `NSBonjourServices`, `NSBluetoothAlwaysUsageDescription`, photo library usage strings)
+- `MeshChat/Info.plist` wired in directly (`NSLocalNetworkUsageDescription`, `NSBonjourServices`, `NSBluetoothAlwaysUsageDescription`, camera, microphone and photo library usage strings)
 - `MeshChat/MeshChat.entitlements` applied only on macOS (`CODE_SIGN_ENTITLEMENTS[sdk=macosx*]`) — App Sandbox + network client/server + Bluetooth + user-selected file read/write
 - Automatic code signing (`CODE_SIGN_STYLE = Automatic`)
-- One Swift package dependency, [`stasel/WebRTC`](https://github.com/stasel/WebRTC) (embedded framework) — Xcode downloads it on first open/build, so the first build needs internet access and takes longer
+- Two Swift package dependencies, [`stasel/WebRTC`](https://github.com/stasel/WebRTC) (embedded framework) and [`firebase-ios-sdk`](https://github.com/firebase/firebase-ios-sdk) (FirebaseCore + FirebaseAnalytics), pinned in `Package.resolved` — Xcode downloads them on first open/build, so the first build needs internet access and takes longer
 
 Before running:
 
 1. Select the MeshChat target → Signing & Capabilities → set your Team (required to run on a physical device; Simulator/local Mac runs work without one).
-2. Change `PRODUCT_BUNDLE_IDENTIFIER` (currently `com.example.meshchat`) to something under your own team, either in that same tab or by editing the two `PRODUCT_BUNDLE_IDENTIFIER` entries in `project.pbxproj`.
+2. Change `PRODUCT_BUNDLE_IDENTIFIER` (currently `com.sp.meshchat`, the released app's ID) to something under your own team, either in that same tab or by editing the two `PRODUCT_BUNDLE_IDENTIFIER` entries in `project.pbxproj`.
 3. Pick a run destination — an iOS device/Simulator or "My Mac" — from the scheme selector next to the Run button.
 4. Build and run on two *physical* devices (or a Mac + iPhone/iPad) within Wi-Fi/Bluetooth range of each other — they do **not** need to be on the same Wi-Fi network. The iOS Simulator can't do MultipeerConnectivity peer discovery, so at least one side needs real hardware.
 
-`Info-additions.plist` and `macOS.entitlements` (in this folder) are the original drafts these were derived from — no longer needed since their contents are now the actual `Info.plist`/`MeshChat.entitlements` wired into the project; kept only for reference.
+Before the first build, copy `GoogleService-Info.plist.example` to `GoogleService-Info.plist` in this folder (an empty file is fine; the app then sends no analytics).
 
 ## Files
 
@@ -60,8 +60,10 @@ Before running:
 | `OnboardingView.swift` | First-launch flow: three intro beats, a permissions explainer, then your name. Shown once; discovery starts only after it |
 | `Theme.swift` | Brand palette, lavender background, route-ring avatars, route tags, expiry chip, and the chat-bubble style |
 | `DiscoveryView.swift` | Live, dark "network ops" style visualization of the mesh topology graph |
-| `Info.plist` | The target's actual Info.plist (Bonjour/local network/Bluetooth/photo usage keys) |
+| `Info.plist` | The target's actual Info.plist (Bonjour/local network/Bluetooth/camera/microphone/photo usage keys) |
 | `MeshChat.entitlements` | Sandbox entitlements applied to the macOS build |
+| `PrivacyInfo.xcprivacy` | Privacy manifest: declares the anonymous analytics data (no tracking domains, not linked to identity) and the `UserDefaults` API reason |
+| `GoogleService-Info.plist.example` | Empty Firebase config for contributors; copy it to `GoogleService-Info.plist` (git-ignored) and the app sends no analytics |
 
 ## How the pieces fit together
 
@@ -94,8 +96,8 @@ The app reports anonymous install and open counts to Firebase Analytics so the o
 
 Owner setup (once):
 
-1. In the [Firebase console](https://console.firebase.google.com) create a project and add an **iOS app** with bundle ID `com.app.test` (the same ID is used on the Mac).
-2. Download `GoogleService-Info.plist` and put it in `MeshChat/` (it is already part of the Xcode target). It is git-ignored and must not be committed. Without a valid file the app runs normally and reports nothing.
+1. In the [Firebase console](https://console.firebase.google.com) create a project and add an **iOS app** with bundle ID `com.sp.meshchat` (the same ID is used on the Mac).
+2. Download `GoogleService-Info.plist` and put it in `MeshChat/` (it is already part of the Xcode target; contributors use the empty `.example` copy instead). It is git-ignored and must not be committed. Without a valid file the app runs normally and reports nothing.
 3. For GitHub release builds, add the repository secret `GOOGLE_SERVICE_INFO_PLIST` (Settings > Secrets and variables > Actions) containing the file base64-encoded: `base64 -i MeshChat/GoogleService-Info.plist | pbcopy`. The workflow writes it into the build; without the secret, releases report nothing.
 4. Installs and opens appear under Analytics > Realtime and Reports (`first_open` is an install, `app_open` and `session_start` are opens; country, city, device model and OS version are standard Firebase dimensions).
 
@@ -104,6 +106,6 @@ Note: a Mac build that is only ad-hoc signed (no Apple developer team) may fail 
 ## Roadmap
 
 - **Nostr integration (planned)**: add [Nostr](https://github.com/nostr-protocol/nostr) as an optional internet transport and signaling channel, so devices can find each other and re-establish internet links without exchanging codes by hand and without any server this project runs. Nostr is a network of independent, interchangeable relays that just store-and-forward signed events, which fits the no-central-server goal. Sketch: each device gets a Nostr identity key (kept in the Keychain, alongside the existing Curve25519 key); WebRTC offers/answers travel as short-lived, encrypted events (NIP-44 encryption; NIP-17/NIP-59 gift-wrapped direct messages so relays can't see who is talking to whom); once the WebRTC data channel opens, chat goes peer-to-peer and the relays are no longer involved. The nearby mesh stays the offline fallback, and the current invite/QR flow stays as the zero-infrastructure option. Not started yet.
-- **Privacy-first and user-controlled (guiding principle for all of the above)**: nothing leaves the device unless the user turns it on. Any internet or Nostr feature is opt-in and can be switched off completely, leaving nearby-only mode. The user chooses which relays (or TURN/STUN servers) are used, can run their own, and can see exactly which are active — no default accounts, no phone number or email, no analytics or telemetry, no central directory. Metadata is kept to a minimum (ephemeral signaling events, gift-wrapped addressing), message content is always end-to-end encrypted, and stored history stays local, encrypted at rest and auto-expiring, with an optional memory-only (ephemeral) mode and per-device "forget" controls. Not started yet beyond what's already built (local-only storage, encryption in transit and at rest, per-device trust, optional relay settings).
+- **Privacy-first and user-controlled (guiding principle for all of the above)**: chats never touch a server, and every internet or Nostr feature can be switched off completely, leaving nearby-only mode. The user chooses which relays (or TURN/STUN servers) are used, can run their own, and can see exactly which are active — no accounts, no phone number or email, no central directory. The only data sent off the device by default is anonymous install and open counts (see "Analytics"), which can be switched off. Metadata is kept to a minimum (ephemeral signaling events, gift-wrapped addressing), message content is always end-to-end encrypted, and stored history stays local, encrypted at rest and auto-expiring, with an optional memory-only (ephemeral) mode and per-device "forget" controls. Not started yet beyond what's already built (local-only storage, encryption in transit and at rest, per-device trust, optional relay settings).
 - **Internet chat, with the mesh as fallback**: the serverless version is built (see "Internet-first, mesh-fallback (WebRTC)" above). Still open: a bundled/default TURN option (today you supply your own), re-establishing internet links without a fresh invite once devices have separated and their networks changed, and sending files/photos over the internet link.
 - **Android support**: true iOS ↔ Android interop needs MultipeerConnectivity (Apple-only) replaced with a transport both platforms can speak, most likely Google's Nearby Connections API (it has both Android and iOS SDKs and isn't deprecated). The protocol built on top of it here — `MeshEnvelope`, flood relay, topology gossip, trust, and the E2E encryption scheme in `CryptoIdentity.swift` — is plain Codable/Swift logic with no MultipeerConnectivity dependency, so it should carry over largely unchanged once the transport itself is swapped. Not started yet.

@@ -10,6 +10,8 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleDisplayName</key>
+	<string>MeshChat</string>
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundlePackageType</key>
@@ -31,6 +33,8 @@
 	<string>The camera is used only to scan another person's invite QR code so you can chat with them over the internet. Nothing is recorded or saved.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>This app uses your local network and Bluetooth to discover and chat with nearby devices directly — no internet connection required.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>MeshChat never records audio. This text is required because the bundled WebRTC networking library contains audio code that MeshChat does not use.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Save received photos and videos to your library.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
