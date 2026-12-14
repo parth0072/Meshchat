@@ -1,27 +1,43 @@
-# MeshChat
+<p align="center">
+  <img src="MeshChat/Assets.xcassets/AppIcon.appiconset/icon-mac-512x512.png" width="112" alt="MeshChat app icon">
+</p>
 
-Serverless, login-free P2P chat for iOS and macOS. No server, no account —
-devices discover and message each other directly over Wi-Fi and Bluetooth
-using Apple's MultipeerConnectivity, relaying through each other
-automatically so a group's reach extends beyond any single device's range.
-Messages are end-to-end encrypted. When the internet is available, devices
-can also chat directly over WebRTC (still no server, nothing stored), with
-the nearby mesh as the automatic fallback.
+<h1 align="center">MeshChat</h1>
 
-![Build MeshChat](https://github.com/parth0072/p2pchat/actions/workflows/build.yml/badge.svg)
+<p align="center">
+  <b>No account. No server.</b><br>
+  Private peer-to-peer chat for iPhone, iPad and Mac.
+</p>
+
+<p align="center">
+  <a href="https://github.com/parth0072/p2pchat/actions/workflows/build.yml"><img src="https://github.com/parth0072/p2pchat/actions/workflows/build.yml/badge.svg" alt="Build"></a>
+  <a href="https://github.com/parth0072/p2pchat/releases/latest"><img src="https://img.shields.io/github/v/release/parth0072/p2pchat" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/platforms-iOS%2017%20%7C%20iPadOS%2017%20%7C%20macOS%2014-blue" alt="Platforms">
+  <img src="https://img.shields.io/badge/Swift-SwiftUI-orange" alt="Swift and SwiftUI">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Strict%201.0.0-lightgrey" alt="License"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/parth0072/p2pchat/releases/latest">Download for Mac</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#engineering-highlights">Engineering</a> ·
+  <a href="MeshChat/README.md">Architecture</a>
+</p>
+
+---
+
+MeshChat lets people message each other directly, device to device, with nothing in the middle. When there's internet, phones connect over a direct WebRTC link. When there isn't, they fall back to a Wi-Fi and Bluetooth mesh, where nearby devices relay sealed messages for each other so a group can reach beyond any single device's range. Every message is end-to-end encrypted, history stays on the device, and it expires after 24 hours.
+
+A product I designed and built end to end: networking, cryptography, UI and release pipeline, in one SwiftUI codebase.
 
 ## Highlights
 
-A product I designed and built end to end: networking, cryptography, UI, release pipeline.
-
 - **Two transports, one chat.** Direct peer-to-peer over the internet (WebRTC data channels), with automatic fallback to a nearby Wi-Fi/Bluetooth mesh (MultipeerConnectivity) when there's no connection.
-- **Multi-hop mesh relay.** Devices forward sealed messages for each other and gossip the network topology, so people out of direct range can still be reached. A live network map shows it.
-- **No server, no account.** Internet links are set up with QR codes or pasted codes, or automatically over the mesh. Nothing sits in the middle to read, store or shut it down.
-- **End-to-end encrypted.** Curve25519 key agreement and AES-GCM on every route; chat history is encrypted at rest and expires after 24 hours.
-- **User-controlled privacy.** Switches for internet chat and relaying, an optional own relay server, "Forget everything", and anonymous usage stats that can be turned off.
-- **One SwiftUI codebase** for iPhone, iPad and Mac, with tag-driven GitHub Actions builds and releases.
-
-**Stack:** Swift, SwiftUI, SwiftData, MultipeerConnectivity, WebRTC, CryptoKit, Network.framework, Firebase Analytics (anonymous install counts only), GitHub Actions.
+- **Multi-hop mesh relay.** Devices forward sealed messages for each other and gossip the network topology, so people out of direct range can still be reached. A live network map shows the mesh.
+- **No server, no account.** Internet links are set up with a QR code or pasted code, or automatically over the mesh. No sign-up, no phone number, no email.
+- **End-to-end encrypted.** Curve25519 key agreement and AES-GCM on every route. Chat history is encrypted at rest and deleted after 24 hours.
+- **You stay in control.** Switches for internet chat and relaying, your own relay server if you want one, and "Forget everything" to wipe the device.
+- **iPhone, iPad and Mac** from one SwiftUI codebase, with tag-driven GitHub Actions builds and releases.
 
 ## How it works
 
@@ -40,7 +56,7 @@ flowchart LR
     Setup["Link setup, no server:<br/>QR or pasted code, or over the mesh"] -.-> RTC
 ```
 
-Internet first, nearby mesh as the fallback. Messages are encrypted on your device before they leave it, so relaying devices only ever pass along sealed data, and nothing is stored anywhere but locally.
+Internet first, nearby mesh as the fallback. Messages are encrypted on your device before they leave it, so relaying devices only ever pass along sealed data, and history is stored only on your device.
 
 ### Starting an internet chat: two codes, two scans, one direct link
 
@@ -48,56 +64,77 @@ No server stores or reads anything. Each phone shows a code and the other scans 
 
 ![Two codes, two scans, one direct link: you create and show an invite, your friend scans it and shows a reply, you scan the reply, both phones find a route and connect, encrypted and direct](docs/design/internet-link-flow.svg)
 
-Devices that have already met on the nearby mesh skip this — they link automatically.
+Devices that have already met on the nearby mesh skip this step and link automatically.
 
-## Download & run (macOS)
+## Engineering highlights
 
-GitHub Actions builds the Mac app whenever a version tag (like `v1.0.0`) is pushed and publishes it as a GitHub Release; the newest one is the [**latest release**](https://github.com/parth0072/p2pchat/releases/latest). Requires **macOS 14 or newer**; you need two devices running MeshChat to chat.
+- **WebRTC without a signaling server.** ICE gathering finishes before an offer or answer is shared, so one QR code carries everything needed to connect. A compact codec shrinks the session description to fit a scannable code. Devices that meet on the mesh exchange offers and answers through the mesh itself as encrypted messages, with the lower device ID always making the offer so both sides never offer at once.
+- **Relays that can't read what they carry.** Messages are sealed per recipient before they're handed to the network. Relay devices decide whether to forward from the envelope's routing fields alone and never try to decrypt content that isn't addressed to them.
+- **Self-organizing mesh.** Each device periodically floods a report of its direct links. Every device merges these into a full map of the network, which drives the hop-count limit, the direct/relayed route indicator above the composer, and the live topology view. Peers known only through gossip still show up as reachable.
+- **Resilient reconnects.** Known peers that drop are re-invited with per-peer exponential backoff (8 s up to 2 min), a tie-break avoids both sides inviting at once, and messages are deduplicated by ID so a reconnect never doubles history.
+- **Encryption at rest.** Stored messages, names and attachment paths are AES-GCM encrypted with a per-install key in the Keychain, kept separate from the end-to-end identity key, so a copy of the database is unreadable.
+- **Release pipeline.** Pushing a `v*` tag builds the Mac app and publishes it as a GitHub Release. The Firebase config is injected from a repository secret and never committed. `testflight.sh` archives and uploads the iOS build to TestFlight.
 
-**Easiest — one command in Terminal:**
+The full design, with a file-by-file map and the known trade-offs, is in [`MeshChat/README.md`](MeshChat/README.md).
+
+**Stack:** Swift, SwiftUI, SwiftData, MultipeerConnectivity, WebRTC, CryptoKit, Network.framework, Firebase Analytics, GitHub Actions.
+
+## Privacy
+
+- Chats never touch a server. Messages go directly between devices, or through nearby devices that relay them still encrypted.
+- History is stored only on your device, encrypted, and deleted after 24 hours.
+- No account, phone number or email.
+- Release builds send anonymous install and open counts (Firebase Analytics). They never include messages, names, groups or peers, and you can switch them off under Profile > Privacy & security.
+- Known limits, such as no forward secrecy yet and nearby trust based on display names, are listed openly in [`MeshChat/README.md`](MeshChat/README.md#known-simplifications-flagged-not-hidden).
+
+## Download (macOS)
+
+The [**latest release**](https://github.com/parth0072/p2pchat/releases/latest) has a ready-to-run Mac build. It needs **macOS 14 or newer**, and you need two devices running MeshChat to chat.
+
+**One command in Terminal:**
 
 ```
 curl -fsSL https://raw.githubusercontent.com/parth0072/p2pchat/main/install.sh | bash
 ```
 
-It downloads the latest build, installs it to `~/Applications/MeshChat.app`, and launches it. Run the same command again any time to update.
+It downloads the latest build, installs it to `~/Applications/MeshChat.app` and opens it. Run it again any time to update.
 
-**Manual download:**
+**Or download manually:**
 
 1. Download [`MeshChat-macOS.zip`](https://github.com/parth0072/p2pchat/releases/latest/download/MeshChat-macOS.zip) and unzip it.
 2. In Terminal run `xattr -cr ~/Downloads/MeshChat.app` (adjust the path), then open the app. Or open it once, then go to System Settings > Privacy & Security > **Open Anyway**.
 
-The app isn't notarized — that needs a paid Apple Developer account — so macOS shows an "unidentified developer" warning for browser-downloaded copies. The steps above are the workaround; the `curl` command avoids the warning entirely.
+The GitHub build isn't notarized, so macOS warns about an unidentified developer for browser-downloaded copies. The steps above get around that; the `curl` command avoids the warning entirely.
 
-On first launch, allow **Local Network**, **Bluetooth** and **Notifications** when asked (and **Camera** if you want to scan QR codes). Without them, nearby discovery can't work.
+On first launch, allow **Local Network**, **Bluetooth** and **Notifications** (and **Camera** to scan QR codes). Nearby discovery doesn't work without them.
 
-Built a zip yourself from a specific [Actions run](https://github.com/parth0072/p2pchat/actions) instead? Put `run-macos.sh` next to it and run it there.
-
-For iPhone/iPad, build from source in Xcode (below) — App Store/TestFlight distribution needs a paid account.
+For iPhone and iPad, build from source in Xcode (below).
 
 ## Build from source (iOS or macOS)
 
-1. Open `MeshChat.xcodeproj` in Xcode (it fetches the WebRTC and Firebase Swift packages on first open, so the first build needs internet and takes a while).
-2. Copy `MeshChat/GoogleService-Info.plist.example` to `MeshChat/GoogleService-Info.plist`. The empty file is enough; the app then simply sends no analytics. (The real file for the released app is kept out of the repo.)
-3. Set your own Team under Signing & Capabilities (only required to run on a physical device).
+1. Open `MeshChat.xcodeproj` in Xcode 26.2 or newer. It fetches the WebRTC and Firebase Swift packages on first open, so the first build needs internet and takes a while.
+2. Copy `MeshChat/GoogleService-Info.plist.example` to `MeshChat/GoogleService-Info.plist`. The empty file is enough; the app then sends no analytics.
+3. Set your own Team under Signing & Capabilities (only needed to run on a physical device).
 4. Pick a run destination and hit Run.
 
-Two devices just need to be within Wi-Fi/Bluetooth range of each other — not on the same network, no prior pairing required. To chat over the internet instead, tap the globe button for an invite/reply code exchange, or meet once nearby and the devices link up automatically. The iOS Simulator can't do peer discovery, so at least one side needs real hardware.
+Two devices just need to be within Wi-Fi/Bluetooth range of each other: no shared network, no prior pairing. To chat over the internet instead, tap the globe button for the invite/reply code exchange, or meet once nearby and the devices link up automatically. The iOS Simulator can't do peer discovery, so at least one side needs real hardware.
 
 ## Project layout
 
-- `MeshChat/` — app source. See [`MeshChat/README.md`](MeshChat/README.md) for the full architecture, a file-by-file breakdown, and the roadmap.
-- `MeshChat.xcodeproj` — the Xcode project.
-- `install.sh` / `run-macos.sh` — install/launch scripts for prebuilt macOS releases.
-- `.github/workflows/build.yml` — CI: builds only when a `v*` tag is pushed (or run by hand), and publishes a versioned GitHub Release.
-- `testflight.sh` + `ExportOptions-iOS.plist` — archive the iOS app and upload it to App Store Connect / TestFlight.
+- `MeshChat/` — app source. [`MeshChat/README.md`](MeshChat/README.md) has the architecture, a file-by-file breakdown and the roadmap.
+- `MeshChat.xcodeproj` — the Xcode project (one multiplatform target).
+- `.github/workflows/build.yml` — CI: builds when a `v*` tag is pushed and publishes a versioned GitHub Release.
+- `install.sh` / `run-macos.sh` — install and launch scripts for prebuilt Mac releases.
+- `testflight.sh` + `ExportOptions-iOS.plist` — archive the iOS app and upload it to TestFlight.
+
+## Roadmap
+
+- **Nostr transport:** find peers and re-establish internet links without exchanging codes by hand, still without a server this project runs.
+- **Files over the internet link:** today photos and files need a nearby connection.
+- **Android:** swap MultipeerConnectivity for a cross-platform transport; the relay, gossip and encryption protocol is plain Swift and carries over.
 
 ## License
 
-Source-available under the [PolyForm Strict License 1.0.0](LICENSE). You are welcome to read the code, build it and run it for noncommercial purposes (personal use, study, evaluation). You may not distribute it, modify it, or use it commercially. For anything else, get in touch. The app bundles Google's WebRTC library (via [`stasel/WebRTC`](https://github.com/stasel/WebRTC)) and the Firebase SDK, which stay under their own licenses.
+Source-available under the [PolyForm Strict License 1.0.0](LICENSE). You're welcome to read the code, build it and run it for noncommercial purposes (personal use, study, evaluation). You may not distribute it, modify it or use it commercially. For anything else, get in touch through [GitHub](https://github.com/parth0072). The app bundles Google's WebRTC library (via [`stasel/WebRTC`](https://github.com/stasel/WebRTC)) and the Firebase SDK, which stay under their own licenses.
 
 Found a security problem? See [SECURITY.md](SECURITY.md).
-
-## Documentation
-
-[`MeshChat/README.md`](MeshChat/README.md) covers how discovery, trust, multi-hop relay, and end-to-end encryption actually work, what each source file does, known simplifications, and what's planned next (Nostr as an internet transport, Android support).
