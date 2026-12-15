@@ -13,6 +13,28 @@ import UIKit
 private enum PrivacyKey {
     static let internetChat = "app-chat.internetEnabled"
     static let relayForOthers = "app-chat.relayForOthers"
+    static let nostrEnabled = "app-chat.nostrEnabled"
+    static let nostrRelays = "app-chat.nostrRelays"
+}
+
+/// Public Nostr relays used by default when the user turns on "Find friends
+/// over the internet". Chosen because they accepted and delivered MeshChat's
+/// short-lived events in testing, and run by different operators. Editable in
+/// Privacy & security.
+enum NostrDefaults {
+    static let relays = ["wss://nos.lol", "wss://relay.primal.net", "wss://offchain.pub"]
+}
+
+/// What the optional Nostr connection is doing, for the Privacy screen.
+enum NostrStatus: Equatable {
+    case off
+    /// On, but there's nobody to look for yet (no trusted contacts).
+    case noContacts
+    case offline
+    /// On iPhone/iPad while the app isn't on screen.
+    case paused
+    case connecting
+    case online(connected: Int, total: Int)
 }
 
 /// Wraps MCSession + advertiser + browser into a mesh-topology manager.
@@ -141,8 +163,27 @@ final class MeshManager: NSObject, ObservableObject {
             } else {
                 dropAllInternetLinks()
             }
+            updateNostr()
         }
     }
+
+    /// Opt-in: find trusted contacts over the internet through public Nostr
+    /// relays and set up a direct link with no codes to exchange. Off by
+    /// default because it makes this device talk to those relays.
+    @Published var nostrEnabled: Bool = (UserDefaults.standard.object(forKey: PrivacyKey.nostrEnabled) as? Bool) ?? false {
+        didSet {
+            guard oldValue != nostrEnabled else { return }
+            UserDefaults.standard.set(nostrEnabled, forKey: PrivacyKey.nostrEnabled)
+            updateNostr()
+        }
+    }
+
+    @Published private(set) var nostrRelays: [String] = {
+        let saved = UserDefaults.standard.stringArray(forKey: PrivacyKey.nostrRelays)?.compactMap(NostrRelayPool.normalize) ?? []
+        return saved.isEmpty ? NostrDefaults.relays : saved
+    }()
+
+    @Published private(set) var nostrStatus: NostrStatus = .off
 
     /// Whether this device passes other people's (still sealed) messages
     /// along. Off keeps this device out of the middle of the mesh; it can
@@ -160,6 +201,15 @@ final class MeshManager: NSObject, ObservableObject {
     }
 
     private let webrtc = WebRTCManager()
+
+    /// Where a WebRTC offer/answer travels: over the nearby mesh, or through
+    /// Nostr relays when the contact isn't nearby.
+    private enum SignalRoute {
+        case mesh
+        case nostr
+    }
+
+    private lazy var nostr: NostrRendezvous = makeNostr()
     private var pathMonitor: NWPathMonitor?
     private var internetNegotiationCooldown: [String: Date] = [:]
     private var internetRemoteNames: [String: String] = [:]
@@ -173,13 +223,23 @@ final class MeshManager: NSObject, ObservableObject {
     /// generated a fresh identity) — invalidates any derived shared secret
     /// so it gets recomputed against the new key instead of silently
     /// failing to decrypt forever.
-    private func learnPublicKey(_ base64: String?, for peerID: String) {
+    ///
+    /// `persistIfTrusted` also saves the key with the trusted contact, so
+    /// they can be found again later without meeting nearby. Only passed for
+    /// keys learned first-hand (discovery, a link, a code), never for keys
+    /// that arrived through mesh gossip, which any relaying device could forge.
+    private func learnPublicKey(_ base64: String?, for peerID: String, persistIfTrusted: Bool = false) {
         guard let base64, let key = EncryptionManager.decodePublicKey(base64) else { return }
+        if persistIfTrusted, trustStore.isTrusted(peerID), trustStore.publicKey(for: peerID) != base64 {
+            trustStore.updateKey(peerID: peerID, publicKey: base64)
+        }
         if let existing = peerPublicKeys[peerID], existing.rawRepresentation == key.rawRepresentation {
             return
         }
         peerPublicKeys[peerID] = key
         encryption.forgetSharedKey(peerID: peerID)
+        // The Nostr tag for this contact depends on their key.
+        if trustStore.isTrusted(peerID) { updateNostr() }
     }
 
     /// Envelope IDs already relayed, so a flooded envelope that loops back
@@ -291,6 +351,14 @@ final class MeshManager: NSObject, ObservableObject {
         session.delegate = self
         advertiser.delegate = self
         browser.delegate = self
+
+        // Keys of trusted contacts from earlier runs, so they can be reached
+        // before anyone is discovered nearby.
+        for contact in trustStore.allTrusted {
+            if let saved = contact.publicKey, let key = EncryptionManager.decodePublicKey(saved) {
+                peerPublicKeys[contact.peerID] = key
+            }
+        }
     }
 
     // MARK: Lifecycle
@@ -308,10 +376,12 @@ final class MeshManager: NSObject, ObservableObject {
         } else {
             resumeNearbyInForeground()
         }
+        updateNostr()
     }
 
     func stop() {
         isStarted = false
+        nostr.stop()
         stopNearbySearch()
         advertiser.stopAdvertisingPeer()
         session.disconnect()
@@ -333,6 +403,7 @@ final class MeshManager: NSObject, ObservableObject {
         } else {
             resumeNearbyInForeground()
         }
+        updateNostr()
     }
 
     /// On screen: stay visible to nearby devices, keep the mesh map fresh,
@@ -505,8 +576,10 @@ final class MeshManager: NSObject, ObservableObject {
             pendingTrustRequest = nil
         }
         guard persist else { return }
-        trustStore.trust(peerID: peer.id, displayName: peer.mcPeerID.displayName)
+        let key = peerPublicKeys[peer.id]?.rawRepresentation.base64EncodedString()
+        trustStore.trust(peerID: peer.id, displayName: peer.mcPeerID.displayName, publicKey: key)
         discoveredPeers[peer.id]?.isTrusted = true
+        updateNostr()
     }
 
     /// User-initiated connect (tapping "Connect" on a discovered peer):
@@ -558,6 +631,7 @@ final class MeshManager: NSObject, ObservableObject {
         trustStore.untrust(peerID: peer.id)
         discoveredPeers[peer.id]?.isTrusted = false
         resetReconnectBackoff(for: peer.id)
+        updateNostr()
         // Forgetting also ends any internet link right now (unlike a mesh
         // session, a single WebRTC link can be dropped individually).
         webrtc.close(peer: peer.id)
@@ -603,6 +677,7 @@ final class MeshManager: NSObject, ObservableObject {
     private func internetPathChanged(online: Bool) {
         guard online != internetAvailable else { return }
         internetAvailable = online
+        updateNostr()
         if online {
             log(.route, "Internet available — peer-to-peer internet links preferred, mesh is the fallback")
             negotiateInternetLinks()
@@ -614,7 +689,7 @@ final class MeshManager: NSObject, ObservableObject {
     private func internetLinkChanged(_ remote: LinkRemote, isUp: Bool) {
         if isUp {
             internetLinkProgress = nil
-            learnPublicKey(remote.publicKey, for: remote.id)
+            learnPublicKey(remote.publicKey, for: remote.id, persistIfTrusted: true)
             internetLinkedPeerIDs.insert(remote.id)
             internetRemoteNames[remote.id] = remote.name
             if var existing = discoveredPeers[remote.id] {
@@ -656,6 +731,7 @@ final class MeshManager: NSObject, ObservableObject {
                 discoveredPeers[remote.id] = existing
             }
             log(.connect, "\(remote.name) → internet link closed")
+            nostrSayHelloSoon(to: remote.id)
         }
     }
 
@@ -702,6 +778,8 @@ final class MeshManager: NSObject, ObservableObject {
             discoveredPeers[id]?.isTrusted = false
         }
         dropAllInternetLinks()
+        nostrEnabled = false
+        saveNostrRelays([])
         saveRelay(RelaySettings())
         if let docs = try? FileManager.default.url(for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: false) {
             try? FileManager.default.removeItem(at: docs.appendingPathComponent("Received", isDirectory: true))
@@ -754,20 +832,25 @@ final class MeshManager: NSObject, ObservableObject {
         }
     }
 
-    private func offerInternetLink(to id: String) async {
+    private func offerInternetLink(to id: String, route: SignalRoute = .mesh) async {
         let myID = DiscoveredPeer.stableID(for: localPeerID)
         guard let offer = await webrtc.makeOffer(myID: myID, myName: localDisplayName, myKey: encryption.publicKeyBase64) else {
             log(.error, "Couldn't create an internet link offer for \(displayName(for: id))")
             return
         }
-        sendSignal(offer, to: id)
-        log(.route, "Offered an internet link to \(displayName(for: id)) via the mesh")
+        sendSignal(offer, to: id, route: route)
+        log(.route, "Offered an internet link to \(displayName(for: id)) via \(route == .nostr ? "Nostr" : "the mesh")")
     }
 
     /// Sends a WebRTC offer/answer to `peerID` through the mesh, sealed with
     /// the same end-to-end encryption as chat messages so relay hops can't
     /// read the connection details (which include network addresses).
-    private func sendSignal(_ signal: LinkSignal, to peerID: String) {
+    private func sendSignal(_ signal: LinkSignal, to peerID: String, route: SignalRoute = .mesh) {
+        if route == .nostr {
+            // Sealed and tagged inside NostrRendezvous.
+            nostr.send(signal, to: peerID)
+            return
+        }
         let myID = DiscoveredPeer.stableID(for: localPeerID)
         guard let key = peerPublicKeys[peerID],
               let plain = try? JSONEncoder().encode(signal),
@@ -797,6 +880,13 @@ final class MeshManager: NSObject, ObservableObject {
             return
         }
 
+        handleLinkSignal(signal, route: .mesh)
+    }
+
+    /// Acts on a decrypted offer or answer, whichever way it arrived. An
+    /// offer is answered back along the same route.
+    private func handleLinkSignal(_ signal: LinkSignal, route: SignalRoute) {
+        let myID = DiscoveredPeer.stableID(for: localPeerID)
         switch signal.kind {
         case .offer:
             guard internetUsable else {
@@ -813,7 +903,7 @@ final class MeshManager: NSObject, ObservableObject {
                     log(.error, "Couldn't answer internet link offer from \(signal.fromName)")
                     return
                 }
-                sendSignal(answer, to: signal.fromID)
+                sendSignal(answer, to: signal.fromID, route: route)
             }
         case .answer:
             Task {
@@ -835,6 +925,135 @@ final class MeshManager: NSObject, ObservableObject {
               envelope.originPeerID == remote.id else { return }
         guard markSeenIfNew(envelope.id) else { return }
         receiveChat(envelope, viaInternet: true)
+    }
+
+    // MARK: Nostr (find trusted contacts over the internet)
+
+    private var myStableID: String { DiscoveredPeer.stableID(for: localPeerID) }
+
+    /// Trusted contacts we know a key for: the only people Nostr looks for.
+    private func nostrContactIDs() -> [String] {
+        trustStore.allTrusted.map(\.peerID)
+            .filter { $0 != myStableID && peerPublicKeys[$0] != nil }
+            .sorted()
+    }
+
+    private func makeNostr() -> NostrRendezvous {
+        let crypto = NostrRendezvous.Crypto(
+            tag: { [weak self] peerID, day in
+                guard let self, let key = self.peerPublicKeys[peerID] else { return nil }
+                return self.encryption.rendezvousTag(peerID: peerID, peerPublicKey: key, myID: self.myStableID, day: day)
+            },
+            seal: { [weak self] plain, peerID in
+                guard let self, let key = self.peerPublicKeys[peerID] else { return nil }
+                return self.encryption.encrypt(plain, for: peerID, peerPublicKey: key, myID: self.myStableID)
+            },
+            open: { [weak self] sealed, peerID in
+                guard let self, let key = self.peerPublicKeys[peerID] else { return nil }
+                return self.encryption.decrypt(sealed, from: peerID, peerPublicKey: key, myID: self.myStableID)
+            }
+        )
+        let rendezvous = NostrRendezvous(myID: { [weak self] in self?.myStableID ?? "" }, crypto: crypto)
+        rendezvous.wantsLink = { [weak self] peerID in
+            guard let self else { return false }
+            // Anyone reachable on the mesh is handled there already.
+            return self.internetUsable
+                && !self.internetLinkedPeerIDs.contains(peerID)
+                && self.discoveredPeers[peerID]?.state != .connected
+        }
+        rendezvous.onHello = { [weak self] peerID in self?.nostrHello(from: peerID) }
+        rendezvous.onSignal = { [weak self] peerID, signal in self?.nostrSignal(signal, from: peerID) }
+        rendezvous.onStatus = { [weak self] status in
+            guard let self, self.nostr.isRunning else { return }
+            self.nostrStatus = status.connected > 0 ? .online(connected: status.connected, total: status.total) : .connecting
+        }
+        rendezvous.onLog = { [weak self] text in self?.log(.route, "Nostr: \(text)") }
+        return rendezvous
+    }
+
+    /// Connects to the relays only when all of these hold; otherwise
+    /// disconnects. Cheap to call whenever any of them might have changed.
+    private func updateNostr() {
+        guard isStarted else { return }
+        let contacts = nostrContactIDs()
+        var reason: NostrStatus?
+        if !nostrEnabled {
+            reason = .off
+        } else if !internetUsable {
+            reason = .offline
+        } else if contacts.isEmpty {
+            reason = .noContacts
+        }
+        #if os(iOS)
+        // Sockets don't survive in the background on iOS, and it saves power.
+        if reason == nil, isInBackground { reason = .paused }
+        #endif
+        if let reason {
+            nostr.stop()
+            nostrStatus = reason
+            return
+        }
+        if !nostr.isRunning { nostrStatus = .connecting }
+        nostr.start(relays: nostrRelays, peers: contacts)
+    }
+
+    /// A contact says they're online and looking for a link. The device with
+    /// the lower ID makes the offer, like on the mesh; the other says hello
+    /// back so the lower one knows it's there.
+    private func nostrHello(from peerID: String) {
+        guard nostr.wantsLink(peerID) else { return }
+        if myStableID < peerID {
+            let now = Date()
+            if let until = internetNegotiationCooldown[peerID], until > now { return }
+            // Longer than on the mesh: nobody is guaranteed to answer.
+            internetNegotiationCooldown[peerID] = now.addingTimeInterval(120)
+            log(.route, "\(displayName(for: peerID)) is online (Nostr) — offering an internet link")
+            Task { await offerInternetLink(to: peerID, route: .nostr) }
+        } else {
+            nostr.sendHello(to: peerID, minInterval: 5)
+        }
+    }
+
+    private func nostrSignal(_ signal: LinkSignal, from peerID: String) {
+        // The event was sealed with this contact's key, so the key inside
+        // must be the one we hold for them.
+        guard let known = peerPublicKeys[peerID]?.rawRepresentation.base64EncodedString(),
+              known == signal.publicKey else {
+            log(.error, "Dropped a Nostr signal from \(displayName(for: peerID)): unexpected encryption key")
+            return
+        }
+        handleLinkSignal(signal, route: .nostr)
+    }
+
+    /// After an internet link drops, let the contact know we're back soon
+    /// (network blips are the usual cause), so the link can re-form.
+    private func nostrSayHelloSoon(to peerID: String) {
+        guard nostr.isRunning else { return }
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(3))
+            guard let self, self.nostr.isRunning, self.nostr.wantsLink(peerID) else { return }
+            self.nostr.sendHello(to: peerID, minInterval: 10)
+        }
+    }
+
+    /// Saves the relay list (invalid entries are dropped, an empty list
+    /// restores the defaults).
+    func saveNostrRelays(_ relays: [String]) {
+        var cleaned: [String] = []
+        for entry in relays {
+            if let relay = NostrRelayPool.normalize(entry), !cleaned.contains(relay) {
+                cleaned.append(relay)
+            }
+        }
+        cleaned = Array(cleaned.prefix(8))
+        if cleaned.isEmpty {
+            UserDefaults.standard.removeObject(forKey: PrivacyKey.nostrRelays)
+            nostrRelays = NostrDefaults.relays
+        } else {
+            UserDefaults.standard.set(cleaned, forKey: PrivacyKey.nostrRelays)
+            nostrRelays = cleaned
+        }
+        updateNostr()
     }
 
     // MARK: Optional relay
@@ -912,7 +1131,7 @@ final class MeshManager: NSObject, ObservableObject {
 
         switch signal.kind {
         case .offer:
-            learnPublicKey(signal.publicKey, for: signal.fromID)
+            learnPublicKey(signal.publicKey, for: signal.fromID, persistIfTrusted: true)
             guard let answer = await webrtc.makeAnswer(
                 to: signal,
                 myID: myID,
@@ -924,7 +1143,7 @@ final class MeshManager: NSObject, ObservableObject {
             log(.route, "Accepted an internet invite from \(signal.fromName) (reply code ready)")
             return .reply(code: code, peerID: signal.fromID, name: signal.fromName)
         case .answer:
-            learnPublicKey(signal.publicKey, for: signal.fromID)
+            learnPublicKey(signal.publicKey, for: signal.fromID, persistIfTrusted: true)
             let applied = await webrtc.complete(with: signal)
             guard applied else {
                 return .expired
@@ -2038,7 +2257,7 @@ extension MeshManager: MCNearbyServiceBrowserDelegate {
             peer.lastSeen = Date()
             peer.isTrusted = trustStore.isTrusted(id)
             discoveredPeers[id] = peer
-            learnPublicKey(info?[DiscoveryKey.publicKey], for: id)
+            learnPublicKey(info?[DiscoveryKey.publicKey], for: id, persistIfTrusted: true)
 
             if !wasAlreadyKnown || wasRelayOnly {
                 log(.discovery, "Found \(peerID.displayName) nearby\(peer.isTrusted ? " (trusted)" : "")")
@@ -2128,8 +2347,20 @@ final class TrustStore {
         cache[peerID] != nil
     }
 
-    func trust(peerID: String, displayName: String) {
-        cache[peerID] = TrustedPeer(peerID: peerID, displayName: displayName, trustedAt: Date())
+    func trust(peerID: String, displayName: String, publicKey: String? = nil) {
+        // Re-trusting keeps the key we already had if none is supplied.
+        let key = publicKey ?? cache[peerID]?.publicKey
+        cache[peerID] = TrustedPeer(peerID: peerID, displayName: displayName, trustedAt: Date(), publicKey: key)
+        persist()
+    }
+
+    func publicKey(for peerID: String) -> String? {
+        cache[peerID]?.publicKey
+    }
+
+    func updateKey(peerID: String, publicKey: String) {
+        guard cache[peerID] != nil else { return }
+        cache[peerID]?.publicKey = publicKey
         persist()
     }
 

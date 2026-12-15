@@ -11,6 +11,7 @@ struct PrivacyView: View {
     @AppStorage(AppAnalytics.enabledKey) private var analyticsEnabled = true
 
     @State private var showingRelay = false
+    @State private var showingNostr = false
     @State private var confirmForget = false
 
     private var relaySummary: String {
@@ -19,13 +20,26 @@ struct PrivacyView: View {
         return url.count > 18 ? String(url.prefix(18)) + "…" : url
     }
 
+    private var nostrDetail: String {
+        switch mesh.nostrStatus {
+        case .off: return "Public relays used to find trusted contacts"
+        case .noContacts: return "On. Nobody to look for yet: connect with someone first"
+        case .offline: return "On. Waiting for an internet connection"
+        case .paused: return "Paused while MeshChat is in the background"
+        case .connecting: return "Connecting…"
+        case .online(let connected, let total): return "Connected to \(connected) of \(total) relays"
+        }
+    }
+
     var body: some View {
         SheetScaffold(
-            title: showingRelay ? "Relay server" : "Privacy & security",
-            leading: showingRelay ? .back : .close,
+            title: showingRelay ? "Relay server" : (showingNostr ? "Nostr relays" : "Privacy & security"),
+            leading: (showingRelay || showingNostr) ? .back : .close,
             onLeading: {
                 if showingRelay {
                     showingRelay = false
+                } else if showingNostr {
+                    showingNostr = false
                 } else {
                     dismiss()
                 }
@@ -33,6 +47,8 @@ struct PrivacyView: View {
         ) {
             if showingRelay {
                 RelayServerView(mesh: mesh) { showingRelay = false }
+            } else if showingNostr {
+                NostrRelaysView(mesh: mesh)
             } else {
                 mainContent
             }
@@ -141,11 +157,33 @@ struct PrivacyView: View {
                     divider
                     PrivacyRow(
                         icon: "point.3.connected.trianglepath.dotted",
-                        title: "Nostr relays",
-                        detail: "Reach people without sharing a network"
+                        title: "Find friends over the internet",
+                        detail: "Reconnect with people you've trusted when you're not nearby, with no codes to exchange. Off by default"
                     ) {
-                        comingSoon
+                        Toggle("Find friends over the internet", isOn: $mesh.nostrEnabled)
+                            .labelsHidden()
+                            .toggleStyle(.switch)
                     }
+                    divider
+                    Button {
+                        showingNostr = true
+                    } label: {
+                        PrivacyRow(
+                            icon: "antenna.radiowaves.left.and.right",
+                            title: "Nostr relays",
+                            detail: nostrDetail
+                        ) {
+                            HStack(spacing: 4) {
+                                Text("\(mesh.nostrRelays.count)")
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                                Image(systemName: "chevron.right")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    .buttonStyle(.plain)
                 }
 
                 SectionCaption("Usage statistics")
@@ -251,5 +289,109 @@ private struct PrivacyRow<Trailing: View>: View {
 extension PrivacyRow where Trailing == EmptyView {
     fileprivate init(icon: String, title: String, detail: String) {
         self.init(icon: icon, title: title, detail: detail) { EmptyView() }
+    }
+}
+
+/// The Nostr relay list. Changes are saved as they're made.
+struct NostrRelaysView: View {
+    @ObservedObject var mesh: MeshManager
+
+    @State private var newRelay = ""
+    @State private var problem: String?
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("When \"Find friends over the internet\" is on, MeshChat uses these public relays as a message board to find people you've trusted and set up a direct link. There's no server of ours in the middle.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                InfoBanner(
+                    kind: .info,
+                    title: "What a relay can see",
+                    message: "Your IP address, that MeshChat is open, and a random tag that changes every day. Not names or messages: chats never pass through a relay, and what is sent is encrypted."
+                )
+
+                SectionCaption("Relays")
+                VStack(spacing: 0) {
+                    ForEach(Array(mesh.nostrRelays.enumerated()), id: \.element) { index, relay in
+                        if index > 0 { Divider().padding(.leading, 14) }
+                        HStack(spacing: 10) {
+                            Text(relay.replacingOccurrences(of: "wss://", with: ""))
+                                .font(.subheadline.monospaced())
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                            Spacer(minLength: 8)
+                            if mesh.nostrRelays.count > 1 {
+                                Button {
+                                    remove(relay)
+                                } label: {
+                                    Image(systemName: "minus.circle")
+                                        .foregroundStyle(.secondary)
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel("Remove \(relay)")
+                            }
+                        }
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 11)
+                    }
+                }
+                .brandCard()
+
+                SectionCaption("Add a relay")
+                TextField("wss://relay.example.com", text: $newRelay)
+                    .font(.body.monospaced())
+                    .autocorrectionDisabled()
+                    #if os(iOS)
+                    .textInputAutocapitalization(.never)
+                    .keyboardType(.URL)
+                    #endif
+                    .brandField()
+                    .onSubmit(add)
+
+                if let problem {
+                    Text(problem)
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                }
+
+                Button("Add relay", action: add)
+                    .buttonStyle(BrandButtonStyle())
+                    .disabled(newRelay.trimmingCharacters(in: .whitespaces).isEmpty)
+
+                TextLinkButton(title: "Restore default relays", tint: .secondary) {
+                    mesh.saveNostrRelays([])
+                    problem = nil
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+            .padding(.bottom, 24)
+        }
+    }
+
+    private func add() {
+        guard let relay = NostrRelayPool.normalize(newRelay) else {
+            problem = "Enter an address like wss://relay.example.com. Only secure (wss) relays work."
+            return
+        }
+        guard !mesh.nostrRelays.contains(relay) else {
+            problem = "That relay is already in the list."
+            return
+        }
+        guard mesh.nostrRelays.count < 8 else {
+            problem = "Eight relays is the most you can use."
+            return
+        }
+        problem = nil
+        newRelay = ""
+        mesh.saveNostrRelays(mesh.nostrRelays + [relay])
+    }
+
+    private func remove(_ relay: String) {
+        mesh.saveNostrRelays(mesh.nostrRelays.filter { $0 != relay })
     }
 }

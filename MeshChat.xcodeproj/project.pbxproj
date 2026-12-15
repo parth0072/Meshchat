@@ -16,6 +16,9 @@
 		46769D02D59116E98AA45538 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFAB9440A9A558FAE63B4E22 /* Models.swift */; };
 		4D8A2F6C0E1B3957A2C6E0F4 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3F7D1A5C2E0846B1D5F9A3 /* Components.swift */; };
 		5A9E3C7B1D2F4068C4A8E2B6 /* AppAnalytics.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3B7D1A9C5E20846A2D6B0E4 /* AppAnalytics.swift */; };
+		D4E8B2C6FA053971E6C0A4D8 /* NostrRendezvous.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3A6C9D5EB142708C5F9D3A7 /* NostrRendezvous.swift */; };
+		C3D7A1B5E9F42860D5B9F3C7 /* NostrClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2F5B8C4DA031697B4E8C2F6 /* NostrClient.swift */; };
+		B2C6F0A4D8E31759C4A8E2B6 /* Secp256k1.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1E4A7B3C9F20586A3D7B1E5 /* Secp256k1.swift */; };
 		5E42B6EB59A68B533675C035 /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 357AECFFD009DAE6310E9D15 /* ChatView.swift */; };
 		61C0E8A3D5B7294F8A1E6C03 /* RTCTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = B58F3D1A7E2C64095D8B1F72 /* RTCTransport.swift */; };
 		74EB0CDE111D867AD220ACFE /* ChatApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79EBDAC8592D270E179E127A /* ChatApp.swift */; };
@@ -53,6 +56,9 @@
 		D7FAB808B7E4B64D6CDE9499 /* PeerListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeerListView.swift; sourceTree = "<group>"; };
 		DFAB9440A9A558FAE63B4E22 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		F3B7D1A9C5E20846A2D6B0E4 /* AppAnalytics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppAnalytics.swift; sourceTree = "<group>"; };
+		F3A6C9D5EB142708C5F9D3A7 /* NostrRendezvous.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NostrRendezvous.swift; sourceTree = "<group>"; };
+		E2F5B8C4DA031697B4E8C2F6 /* NostrClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NostrClient.swift; sourceTree = "<group>"; };
+		D1E4A7B3C9F20586A3D7B1E5 /* Secp256k1.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Secp256k1.swift; sourceTree = "<group>"; };
 		F4BE4B0CE5447347070B651B /* MeshManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeshManager.swift; sourceTree = "<group>"; };
 		F4C72C76718D21EEF4CFC0AA /* CryptoIdentity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CryptoIdentity.swift; sourceTree = "<group>"; };
 		F9CDDFF31C81E3ADD5001473 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
@@ -100,6 +106,9 @@
 				9B3F7D1A5C2E0846B1D5F9A3 /* Components.swift */,
 				1C5E9A3D7B0F2468C3A7E1D5 /* PrivacyView.swift */,
 				F3B7D1A9C5E20846A2D6B0E4 /* AppAnalytics.swift */,
+				F3A6C9D5EB142708C5F9D3A7 /* NostrRendezvous.swift */,
+				E2F5B8C4DA031697B4E8C2F6 /* NostrClient.swift */,
+				D1E4A7B3C9F20586A3D7B1E5 /* Secp256k1.swift */,
 				4F86F56488FC84D5A5F4DDF3 /* Assets.xcassets */,
 				D5E6C52DEE5CC019C248F31B /* Info.plist */,
 				7D2B9F4A6C1E3085B7A3D9E1 /* GoogleService-Info.plist */,
@@ -214,6 +223,9 @@
 				4D8A2F6C0E1B3957A2C6E0F4 /* Components.swift in Sources */,
 				E6A0C4B8F2D17359A8C2E6B0 /* PrivacyView.swift in Sources */,
 				5A9E3C7B1D2F4068C4A8E2B6 /* AppAnalytics.swift in Sources */,
+				D4E8B2C6FA053971E6C0A4D8 /* NostrRendezvous.swift in Sources */,
+				C3D7A1B5E9F42860D5B9F3C7 /* NostrClient.swift in Sources */,
+				B2C6F0A4D8E31759C4A8E2B6 /* Secp256k1.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

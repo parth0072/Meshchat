@@ -45,7 +45,7 @@ A product I designed and built end to end: networking, cryptography, UI and rele
 
 - **Two transports, one chat.** Direct peer-to-peer over the internet (WebRTC data channels), with automatic fallback to a nearby Wi-Fi/Bluetooth mesh (MultipeerConnectivity) when there's no connection.
 - **Multi-hop mesh relay.** Devices forward sealed messages for each other and gossip the network topology, so people out of direct range can still be reached. A live network map shows the mesh.
-- **No server, no account.** Internet links are set up with a QR code or pasted code, or automatically over the mesh. No sign-up, no phone number, no email.
+- **No server, no account.** Internet links are set up with a QR code or pasted code, automatically over the mesh, or (if you turn it on) by finding people you've already trusted through public Nostr relays. No sign-up, no phone number, no email.
 - **End-to-end encrypted.** Messages are sealed with Curve25519 key agreement and AES-GCM on every route: direct, relayed or internet. Chat history is encrypted at rest and deleted after 24 hours.
 - **You stay in control.** Switches for internet chat, relaying and usage stats, your own relay server if you want one, and "Forget everything" to erase everything MeshChat stored on the device.
 - **iPhone, iPad and Mac** from one SwiftUI codebase, with tag-driven GitHub Actions builds and releases.
@@ -98,6 +98,7 @@ Devices that have already met on the nearby mesh skip this step and link automat
 ## Engineering highlights
 
 - **WebRTC without a signaling server.** ICE gathering finishes before an offer or answer is shared, so a single code in each direction carries everything needed to connect. The session description is compressed into a short text code that fits in a QR code. Devices that meet on the mesh exchange offers and answers through the mesh itself as encrypted messages, with the lower device ID always making the offer so both sides never offer at once.
+- **Finding contacts without codes (optional).** Two devices that have met share a secret, and from it a tag that changes every day. With "Find friends over the internet" on, a device listens on public Nostr relays for its trusted contacts' tags and publishes short-lived, sealed hello, offer and answer events under them, each signed with a throwaway key. Relays see ciphertext and random tags, never names or messages, and the chat itself still goes over the direct WebRTC link. The BIP-340 signer is a small self-contained file, checked against the official test vectors.
 - **Relays that can't read what they carry.** Messages are sealed per recipient before they're handed to the network. Relay devices decide whether to forward from the envelope's routing fields alone and never try to decrypt content that isn't addressed to them.
 - **Self-organizing mesh.** Each device periodically floods a report of its direct links. Every device merges these into a full map of the network, which drives the hop-count limit, the direct/relayed route indicator above the composer, and the live topology view. Peers known only through gossip still show up as reachable.
 - **Resilient reconnects.** Known peers that drop are re-invited with per-peer exponential backoff (8 s up to 2 min), a tie-break avoids both sides inviting at once, and messages are deduplicated by ID so a reconnect never doubles history.
@@ -106,12 +107,13 @@ Devices that have already met on the nearby mesh skip this step and link automat
 
 The full design, with a file-by-file map and the known trade-offs, is in [`MeshChat/README.md`](MeshChat/README.md).
 
-**Stack:** Swift, SwiftUI, SwiftData, MultipeerConnectivity, WebRTC, CryptoKit, Network.framework, Firebase Analytics, GitHub Actions.
+**Stack:** Swift, SwiftUI, SwiftData, MultipeerConnectivity, WebRTC, Nostr, CryptoKit, Network.framework, Firebase Analytics, GitHub Actions.
 
 ## Privacy
 
 - Chats never touch a server. Messages go directly between devices, or through nearby devices that relay them still encrypted. The one exception is a relay (TURN) server you choose to add yourself, and it only ever sees encrypted data.
 - To set up internet chat, the app asks public STUN servers (Google, Cloudflare) for the device's public address, as video-call apps do. No messages go through them, and you can switch internet chat off.
+- "Find friends over the internet" is off by default. When you turn it on, the app connects to public Nostr relays (you can edit the list) while it's open, only to find people you've trusted. A relay can see your IP address, when you're online and a random tag that changes daily; it can't see names or messages. Switch it off and the app stops contacting them.
 - Messages are stored only on your device, encrypted, and deleted after 24 hours. Received photos and files are kept in the app's folder, protected by the device's own storage encryption rather than the app's, until you use "Forget everything".
 - Photos and files travel only over a direct nearby link, encrypted by MultipeerConnectivity rather than by the app's own end-to-end layer.
 - No account, phone number or email.
@@ -161,7 +163,6 @@ Two devices just need to be within Wi-Fi/Bluetooth range of each other: no share
 
 ## Roadmap
 
-- **Nostr transport:** find peers and re-establish internet links without exchanging codes by hand, still without a server this project runs.
 - **Files over the internet link:** today photos and files need a direct nearby connection.
 - **Android:** swap MultipeerConnectivity for a cross-platform transport; the relay, gossip and encryption protocol is plain Swift and carries over.
 

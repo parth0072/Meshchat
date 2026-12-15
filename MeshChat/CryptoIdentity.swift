@@ -71,6 +71,11 @@ final class IdentityKeyStore {
         }
     }
 
+    /// An in-memory identity that never touches the Keychain (tests).
+    init(privateKey: Curve25519.KeyAgreement.PrivateKey) {
+        self.privateKey = privateKey
+    }
+
     var publicKeyBase64: String {
         privateKey.publicKey.rawRepresentation.base64EncodedString()
     }
@@ -84,6 +89,7 @@ final class IdentityKeyStore {
 final class EncryptionManager {
     private let identity: IdentityKeyStore
     private var sharedKeyCache: [String: SymmetricKey] = [:]
+    private var tagKeyCache: [String: SymmetricKey] = [:]
 
     init(identity: IdentityKeyStore) {
         self.identity = identity
@@ -135,11 +141,37 @@ final class EncryptionManager {
         return try? AES.GCM.open(box, using: key)
     }
 
+    /// The tag two devices use to find each other on Nostr relays for one
+    /// day (days since 1970, UTC): HMAC of the day under a key derived from
+    /// the pair's ECDH secret, with its own HKDF label so it is unrelated to
+    /// the message-encryption key. Both sides compute the same 64 hex
+    /// characters; anyone without the secret sees random bytes that change
+    /// daily.
+    func rendezvousTag(peerID: String, peerPublicKey: Curve25519.KeyAgreement.PublicKey, myID: String, day: Int) -> String? {
+        let key: SymmetricKey
+        if let cached = tagKeyCache[peerID] {
+            key = cached
+        } else {
+            guard let secret = try? identity.privateKey.sharedSecretFromKeyAgreement(with: peerPublicKey) else { return nil }
+            let salt = Data([myID, peerID].sorted().joined(separator: "|").utf8)
+            key = secret.hkdfDerivedSymmetricKey(
+                using: SHA256.self,
+                salt: salt,
+                sharedInfo: Data("app-chat.nostr.tag".utf8),
+                outputByteCount: 32
+            )
+            tagKeyCache[peerID] = key
+        }
+        let mac = HMAC<SHA256>.authenticationCode(for: Data("day:\(day)".utf8), using: key)
+        return Data(mac).map { String(format: "%02x", $0) }.joined()
+    }
+
     /// Clears cached derived keys — called when local identity changes
     /// (it doesn't currently, identity is stable per-install) or when a
     /// peer's advertised public key changes (e.g. a reinstall on their
     /// end), so a stale cached secret never silently lingers.
     func forgetSharedKey(peerID: String) {
         sharedKeyCache[peerID] = nil
+        tagKeyCache[peerID] = nil
     }
 }

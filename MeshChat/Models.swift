@@ -157,6 +157,10 @@ struct TrustedPeer: Codable, Identifiable, Hashable {
     let peerID: String
     let displayName: String
     var trustedAt: Date
+    /// Their base64 Curve25519 public key, remembered so a contact can be
+    /// reached again over the internet (Nostr) without meeting nearby first.
+    /// Optional so contacts saved by older versions still load.
+    var publicKey: String?
 }
 
 struct DiscoveredPeer: Identifiable, Hashable {
