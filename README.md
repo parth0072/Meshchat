@@ -102,6 +102,7 @@ Devices that have already met on the nearby mesh skip this step and link automat
 - **Relays that can't read what they carry.** Messages are sealed per recipient before they're handed to the network. Relay devices decide whether to forward from the envelope's routing fields alone and never try to decrypt content that isn't addressed to them.
 - **Self-organizing mesh.** Each device periodically floods a report of its direct links. Every device merges these into a full map of the network, which drives the hop-count limit, the direct/relayed route indicator above the composer, and the live topology view. Peers known only through gossip still show up as reachable.
 - **Resilient reconnects.** Known peers that drop are re-invited with per-peer exponential backoff (8 s up to 2 min), a tie-break avoids both sides inviting at once, and messages are deduplicated by ID so a reconnect never doubles history.
+- **Easy on the battery.** Searching for nearby devices runs for a minute at a time (when the app opens, when a link drops, or when you tap "Search nearby"), then stops. Between searches the app stays visible, so others can still find and connect to it. On iPhone and iPad all nearby activity stops when the app leaves the screen.
 - **Encryption at rest.** Stored messages, names and attachment paths are AES-GCM encrypted with a per-install key in the Keychain, kept separate from the end-to-end identity key, so a copy of the database is unreadable.
 - **Release pipeline.** Pushing a `v*` tag builds the Mac app and publishes it as a GitHub Release. The Firebase config is injected from a repository secret and never committed. `testflight.sh` archives and uploads the iOS build to TestFlight.
 
@@ -150,7 +151,7 @@ For iPhone and iPad, build from source in Xcode (below).
 3. To run on a physical device, set your own Team under Signing & Capabilities and change the bundle ID (`com.sp.meshchat` belongs to the released app).
 4. Pick a run destination and hit Run.
 
-Two devices just need to be within Wi-Fi/Bluetooth range of each other: no shared network, no prior pairing. To chat over the internet instead, tap the globe button for the invite/reply code exchange, or meet once nearby and the devices link up automatically. The iOS Simulator can't do peer discovery, so at least one side needs real hardware.
+Two devices just need to be within Wi-Fi/Bluetooth range of each other: no shared network, no prior pairing. Searching runs for a minute after you open the app; tap "Search nearby" at the bottom of the list to search again. To chat over the internet instead, tap the globe button for the invite/reply code exchange, or meet once nearby and the devices link up automatically. The iOS Simulator can't do peer discovery, so at least one side needs real hardware.
 
 ## Project layout
 
